@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <base target="_top" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <style>
+            @import url("https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap");
+
+            :root {
+                --bg: #ffffff;
+                --panel: #ffffff;
+                --ink: #111111;
+                --muted: #666666;
+                --line: #d9d9d9;
+                --radius: 6px;
+                --radius-sm: 4px;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                padding: 14px;
+                font-family: "Ubuntu", sans-serif;
+                color: var(--ink);
+                background: var(--bg);
+            }
+
+            .app,
+            .fields,
+            .program-list {
+                display: grid;
+            }
+
+            .app {
+                gap: 12px;
+            }
+
+            .fields,
+            .program-list {
+                gap: 10px;
+            }
+
+            .panel,
+            .status-box,
+            .preview-box,
+            .card,
+            .empty {
+                border: 1px solid var(--line);
+                border-radius: var(--radius);
+                background: #fff;
+            }
+
+            .panel {
+                background: var(--panel);
+                overflow: hidden;
+            }
+
+            .panel-body {
+                padding: 14px;
+            }
+
+            .section-title,
+            .preview-head,
+            .program-head,
+            .status-top {
+                display: flex;
+                justify-content: space-between;
+            }
+
+            .section-title {
+                align-items: baseline;
+                gap: 10px;
+                margin-bottom: 10px;
+            }
+
+            .section-title h2 {
+                margin: 0;
+                font-size: 15px;
+            }
+
+            .section-title .meta {
+                font-size: 11px;
+                color: var(--muted);
+            }
+
+            .field label {
+                display: block;
+                margin-bottom: 5px;
+                font-size: 10px;
+                letter-spacing: 0.15em;
+                text-transform: uppercase;
+                color: var(--muted);
+                font-weight: 700;
+            }
+
+            .field-row {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                gap: 8px;
+            }
+
+            input,
+            button {
+                border: 1px solid var(--line);
+                border-radius: var(--radius);
+                font-family: inherit;
+                color: var(--ink);
+            }
+
+            input {
+                width: 100%;
+                padding: 10px;
+                font-size: 13px;
+                background: #fff;
+            }
+
+            input:focus {
+                border-color: #666666;
+                outline: none;
+            }
+
+            button {
+                padding: 9px 11px;
+                font-size: 12px;
+                font-weight: 700;
+                cursor: pointer;
+                background: #f5f5f5;
+            }
+
+            button:disabled {
+                opacity: 0.6;
+                cursor: default;
+            }
+
+            .btn-primary,
+            .btn-secondary {
+                background: #f5f5f5;
+            }
+
+            .actions,
+            .card-actions {
+                display: flex;
+                flex-wrap: wrap;
+            }
+
+            .actions {
+                margin-top: 10px;
+                gap: 8px;
+            }
+
+            .card-actions {
+                margin-top: 9px;
+                gap: 7px;
+            }
+
+            .preview-pair {
+                margin-top: 10px;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+
+            .preview-box {
+                padding: 8px;
+            }
+
+            .preview-head {
+                align-items: baseline;
+                gap: 6px;
+            }
+
+            .preview-head strong {
+                font-size: 11px;
+            }
+
+            .preview-head span {
+                font-size: 10px;
+                color: var(--muted);
+            }
+
+            .mini-grid {
+                margin-top: 6px;
+                display: grid;
+                grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+                gap: 4px;
+            }
+
+            .mini-cell {
+                min-height: 24px;
+                border: 1px solid var(--line);
+                border-radius: var(--radius-sm);
+                background: #fff;
+                padding: 4px 5px;
+                font-size: 10px;
+                line-height: 1.2;
+                overflow-wrap: anywhere;
+            }
+
+            .card {
+                padding: 10px;
+            }
+
+            .program-head {
+                gap: 10px;
+                align-items: flex-start;
+            }
+
+            .program-title {
+                margin: 0;
+                font-size: 13px;
+                line-height: 1.25;
+            }
+
+            .op-tags {
+                margin-top: 7px;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .op-tag {
+                padding: 3px 7px;
+                border: 1px solid var(--line);
+                border-radius: var(--radius-sm);
+                font-size: 10px;
+                background: #fff;
+                color: var(--ink);
+            }
+
+            .status-box {
+                padding: 10px;
+                text-align: center;
+            }
+
+            .status-top {
+                justify-content: center;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .status-text {
+                margin-top: 6px;
+                font-size: 12px;
+                line-height: 1.45;
+            }
+
+            .empty {
+                padding: 12px;
+                color: var(--muted);
+                font-size: 12px;
+                text-align: center;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="app">
+            <section class="panel">
+                <div class="panel-body">
+                    <div class="status-box">
+                        <div class="status-top">
+                            <strong>Status</strong>
+                        </div>
+                        <div id="statusText" class="status-text">Ready. Select input and output example ranges.</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-body">
+                    <div class="section-title">
+                        <h2>Input/Output Examples</h2>
+                    </div>
+
+                    <div class="fields">
+                        <div class="field">
+                            <label for="inputRange">Input range</label>
+                            <div class="field-row">
+                                <input id="inputRange" placeholder="A1:B2" />
+                                <button class="btn-secondary" onclick="captureActiveRange('input')">Use selection</button>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="outputRange">Output example range</label>
+                            <div class="field-row">
+                                <input id="outputRange" placeholder="C3:D4" />
+                                <button class="btn-secondary" onclick="captureActiveRange('output')">Use selection</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <button id="synthesizeButton" class="btn-primary" onclick="synthesizePrograms()">Synthesize Programs</button>
+                    </div>
+
+                    <div class="preview-pair">
+                        <div class="preview-box">
+                            <div class="preview-head">
+                                <strong>Input preview</strong>
+                                <span id="inputPreviewMeta">-</span>
+                            </div>
+                            <div id="inputPreviewGrid" class="mini-grid"></div>
+                        </div>
+                        <div class="preview-box">
+                            <div class="preview-head">
+                                <strong>Output preview</strong>
+                                <span id="outputPreviewMeta">-</span>
+                            </div>
+                            <div id="outputPreviewGrid" class="mini-grid"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-body">
+                    <div class="section-title">
+                        <h2>Generated Programs</h2>
+                        <span class="meta" id="programMeta">Run synthesis to generate programs</span>
+                    </div>
+                    <div id="programList" class="program-list"></div>
+                </div>
+            </section>
+
+        </div>
+
+        <script>
+            const state = {
+                sheetName: "",
+                inputRange: "",
+                outputRange: "",
+                inputShape: { rows: 1, columns: 1 },
+                outputShape: { rows: 1, columns: 1 },
+                inputPreview: null,
+                outputPreview: null,
+                programs: [],
+            };
+
+            function setStatus(message) {
+                const statusText = document.getElementById("statusText");
+                statusText.textContent = message;
+            }
+
+            function escapeHtml(value) {
+                return String(value || "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+
+            function previewMetaText(preview) {
+                if (!preview || !preview.totalRows || !preview.totalColumns) {
+                    return "-";
+                }
+                let text = preview.totalRows + "x" + preview.totalColumns;
+                if (preview.rowTruncated || preview.columnTruncated) {
+                    text += " (truncated)";
+                }
+                return text;
+            }
+
+            function shapeText(shape) {
+                if (!shape) {
+                    return "-";
+                }
+                return shape.rows + "x" + shape.columns;
+            }
+
+            function operationCountText(operations) {
+                const count = Array.isArray(operations) ? operations.length : 0;
+                return count === 1 ? "1 Op" : count + " Ops";
+            }
+
+            function renderPreview(containerId, preview) {
+                const container = document.getElementById(containerId);
+                if (!container) {
+                    return;
+                }
+                container.innerHTML = "";
+
+                if (!preview || !Array.isArray(preview.values) || !preview.values.length || !preview.values[0].length) {
+                    container.style.setProperty("--cols", "1");
+                    const cell = document.createElement("div");
+                    cell.className = "mini-cell";
+                    cell.textContent = "(empty)";
+                    container.appendChild(cell);
+                    return;
+                }
+
+                const cols = preview.values[0].length;
+                container.style.setProperty("--cols", String(cols));
+                preview.values.forEach((row) => {
+                    row.forEach((value) => {
+                        const cell = document.createElement("div");
+                        cell.className = "mini-cell";
+                        cell.textContent = value;
+                        container.appendChild(cell);
+                    });
+                });
+            }
+
+            function renderExamplePreviews() {
+                document.getElementById("inputPreviewMeta").textContent = previewMetaText(state.inputPreview);
+                document.getElementById("outputPreviewMeta").textContent = previewMetaText(state.outputPreview);
+                renderPreview("inputPreviewGrid", state.inputPreview);
+                renderPreview("outputPreviewGrid", state.outputPreview);
+            }
+
+            function renderPrograms() {
+                const container = document.getElementById("programList");
+                const programMeta = document.getElementById("programMeta");
+                container.innerHTML = "";
+
+                if (!state.programs.length) {
+                    programMeta.textContent = "No exact programs found";
+                    container.innerHTML = '<div class="empty">No program found yet.</div>';
+                    return;
+                }
+
+                programMeta.textContent = state.programs.length + " program(s) synthesized";
+                state.programs.forEach((program, index) => {
+                    const card = document.createElement("article");
+                    card.className = "card";
+                    const programOutputPreview = program.resultPreview || state.outputPreview;
+                    const programOutputShape = program.outputShape || state.outputShape;
+
+                    card.innerHTML = `
+                        <div class="program-head">
+                            <div>
+                                <h3 class="program-title">${escapeHtml(operationCountText(program.operations))}</h3>
+                            </div>
+                        </div>
+
+                        <div class="op-tags">
+                            ${(program.operationSummary && program.operationSummary.length
+                                ? program.operationSummary
+                                : ["Identity"])
+                                .map((item) => `<span class="op-tag">${escapeHtml(item)}</span>`)
+                                .join("")}
+                        </div>
+
+                        <div class="preview-pair">
+                            <div class="preview-box">
+                                <div class="preview-head">
+                                    <strong>Input</strong>
+                                    <span>${shapeText(state.inputShape)}</span>
+                                </div>
+                                <div id="program-input-${index}" class="mini-grid"></div>
+                            </div>
+                            <div class="preview-box">
+                                <div class="preview-head">
+                                    <strong>Output</strong>
+                                    <span>${shapeText(programOutputShape)}</span>
+                                </div>
+                                <div id="program-output-${index}" class="mini-grid"></div>
+                            </div>
+                        </div>
+
+                        <div class="card-actions">
+                            <button class="btn-primary" data-action="apply-program" data-index="${index}">Apply To Selection</button>
+                        </div>
+                    `;
+
+                    container.appendChild(card);
+                    renderPreview("program-input-" + index, state.inputPreview);
+                    renderPreview("program-output-" + index, programOutputPreview);
+
+                    const applyButton = card.querySelector('button[data-action="apply-program"]');
+                    applyButton.addEventListener("click", () => applyProgram(index));
+                });
+            }
+
+            function setBusy(isBusy) {
+                document.getElementById("synthesizeButton").disabled = Boolean(isBusy);
+            }
+
+            function captureActiveRange(which) {
+                setStatus("Reading active selection from the sheet...", "info");
+                google.script.run
+                    .withSuccessHandler((res) => {
+                        if (!res || !res.ok) {
+                            setStatus((res && res.message) || "No active selection found.", "error");
+                            return;
+                        }
+
+                        state.sheetName = res.sheetName || state.sheetName;
+                        const a1 = res.a1Notation;
+                        const shape = { rows: res.numRows, columns: res.numColumns };
+                        const preview = res.preview || null;
+
+                        if (which === "input") {
+                            state.inputRange = a1;
+                            state.inputShape = shape;
+                            state.inputPreview = preview;
+                            document.getElementById("inputRange").value = a1;
+                        } else {
+                            state.outputRange = a1;
+                            state.outputShape = shape;
+                            state.outputPreview = preview;
+                            document.getElementById("outputRange").value = a1;
+                        }
+
+                        renderExamplePreviews();
+                        setStatus("Captured " + which + " range " + a1 + " from " + state.sheetName + ".", "success");
+                    })
+                    .withFailureHandler((err) => {
+                        setStatus("Error reading selection: " + (err && err.message ? err.message : String(err)), "error");
+                    })
+                    .getActiveSelection();
+            }
+
+            function synthesizePrograms() {
+                const inputA1 = document.getElementById("inputRange").value.trim();
+                const outputA1 = document.getElementById("outputRange").value.trim();
+
+                if (!inputA1 || !outputA1) {
+                    setStatus("Both input and output ranges are required before synthesis.", "error");
+                    return;
+                }
+
+                state.inputRange = inputA1;
+                state.outputRange = outputA1;
+                setBusy(true);
+                setStatus("Synthesizing programs from examples...", "info");
+
+                google.script.run
+                    .withSuccessHandler((res) => {
+                        setBusy(false);
+                        if (!res || !res.ok) {
+                            setStatus((res && res.message) || "Synthesis failed.", "error");
+                            return;
+                        }
+
+                        state.sheetName = (res.input && res.input.sheetName) || state.sheetName;
+                        state.inputRange = res.input.a1Notation;
+                        state.outputRange = res.output.a1Notation;
+                        state.inputShape = { rows: res.input.rows, columns: res.input.columns };
+                        state.outputShape = { rows: res.output.rows, columns: res.output.columns };
+                        state.inputPreview = res.input.preview;
+                        state.outputPreview = res.output.preview;
+                        state.programs = Array.isArray(res.candidates) ? res.candidates : [];
+
+                        document.getElementById("inputRange").value = state.inputRange;
+                        document.getElementById("outputRange").value = state.outputRange;
+
+                        renderExamplePreviews();
+                        renderPrograms();
+                        const stats = res.searchStats || {};
+                        if (!state.programs.length) {
+                            setStatus(
+                                "Synthesis finished with 0 programs. Depth " +
+                                    (stats.depth || 0) +
+                                    ", expanded " +
+                                    (stats.statesExpanded || 0) +
+                                    " states.",
+                                "error"
+                            );
+                            return;
+                        }
+                        setStatus(
+                            "Synthesis complete: " +
+                                state.programs.length +
+                                " program(s), depth " +
+                                (stats.depth || 0) +
+                                ", expanded " +
+                                (stats.statesExpanded || 0) +
+                                " states.",
+                            "success"
+                        );
+                    })
+                    .withFailureHandler((err) => {
+                        setBusy(false);
+                        setStatus("Synthesis error: " + (err && err.message ? err.message : String(err)), "error");
+                    })
+                    .synthesizeFromIOExamples(inputA1, outputA1);
+            }
+
+            function applyProgram(index) {
+                const program = state.programs[index];
+                if (!program) {
+                    setStatus("Program not found", "error");
+                    return;
+                }
+
+                const payload = {
+                    label: operationCountText(program.operations),
+                    operations: program.operations || [],
+                    allowNoop: (program.operations || []).length === 0,
+                    inputShape: state.inputShape,
+                };
+
+                setStatus("Applying program to selection", "info");
+                google.script.run
+                    .withSuccessHandler((res) => {
+                        if (!res || !res.ok) {
+                            setStatus((res && res.message) || "Unable to apply program", "error");
+                            return;
+                        }
+                        setStatus(res.message || "Program applied successfully!", "success");
+                    })
+                    .withFailureHandler((err) => {
+                        setStatus("Apply error: " + (err && err.message ? err.message : String(err)), "error");
+                    })
+                    .applyProgramToSelection(payload);
+            }
+
+            function initialize() {
+                renderExamplePreviews();
+                renderPrograms();
+            }
+
+            initialize();
+        </script>
+    </body>
+</html>
